@@ -232,7 +232,7 @@ void PatternDisplay::draw(Drawable *S, int)
 //
 void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawable *S, TColor bg) 
 {
-  char str[40];
+  char str[40], blank[40];
   int ctrack;
   TColor color;
   event *e;
@@ -241,6 +241,8 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
   sprintf(str, "%.3d",row);
   printBG(col(x),row(y),str,COLORS.Text,COLORS.Background,S);
 
+  this->printNote(blank, nullptr);
+
   for (ctrack = 0; ctrack<tracks; ctrack++) {
 
     e = song->patterns[pattern]->tracks[ctrack+starttrack]->get_event(row);
@@ -248,13 +250,15 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
 ////    if (e) ctrack = ctrack;
 
     this->printNote(str,e);
+    // Songs can hold events that show nothing in this view, so compare the text.
+    const bool played = bg == COLORS.EditBGhigh && strcmp(str, blank) != 0;
     // Paint the content separately from the editor-style track separator.
     // This also clears the last digit when a NUL effect shortens the text.
     const int length = (int)strlen(str);
     memset(str + length, ' ', tracksize - 1 - length);
     str[tracksize - 1] = '\0';
 
-    color = COLORS.EditText;
+    color = played ? zt_track_text_for_bg(bg) : COLORS.EditText;
     TColor cellbg = bg;
     TColor tc = song->track_color[ctrack+starttrack];
     if (tc) {
