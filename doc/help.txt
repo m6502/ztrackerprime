@@ -213,6 +213,10 @@
                   VU view shows 32 channels; up/down scrolls all 64 tracks.
                   Left/right/space/alt-1..0/alt-f9/alt-f10 drive playback
                   control as before.
+                  Click a track to make it the current track; click its
+                  name to mute or unmute it. "Play Highlight" in Global
+                  Configuration (Ctrl+F12) turns the brighter notes on
+                  the current line on or off.
  F6             : Pattern Play - will play the current pattern being edited.
  SHIFT-F6       : CC Envelope editor. Per-instrument: each instrument owns
                   up to 32 envelope curves. If the instrument has a CCizer

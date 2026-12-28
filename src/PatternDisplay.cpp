@@ -45,6 +45,30 @@ PatternDisplay::~PatternDisplay(void)
 // ------------------------------------------------------------------------------------------------
 //
 //
+int PatternDisplay::mouseupdate(int cur_element)
+{
+  if (Keys.checkkey() != ((unsigned int)((SDL_EVENT_MOUSE_BUTTON_DOWN << 8) | SDL_BUTTON_LEFT)))
+    return cur_element;
+
+  const int column = MousePressX / FONT_SIZE_X - (x + 4);
+  const int line = MousePressY / FONT_SIZE_Y;
+  if (column < 0 || column >= tracks * tracksize || line < y - 1 || line >= y + ysize)
+    return cur_element;
+
+  Keys.getkey();
+  cur_track = starttrack + column / tracksize;
+  if (line == y - 1) toggle_track_mute(cur_track);
+  need_refresh++;
+  need_redraw++;
+  return cur_element;
+}
+
+
+
+
+// ------------------------------------------------------------------------------------------------
+//
+//
 int PatternDisplay::update() 
 {
   KBKey key,act;
@@ -270,7 +294,7 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
       color  = zt_track_text_for_bg(cellbg);
     }
     printBG(col(x + 4 + (ctrack*tracksize)),row(y),str,color,cellbg,S);
-    if (bg == COLORS.EditBGhigh && !tc) {
+    if (zt_config_globals.playback_highlight_notes && bg == COLORS.EditBGhigh && !tc) {
       // Brighten only the fields that differ from an empty cell.
       static constexpr int field_starts[] = {0, 4, 7, 10, 14};
       static constexpr int compact_starts[] = {0, 4, 6};

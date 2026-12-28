@@ -130,11 +130,19 @@ CUI_Config::CUI_Config(void) {
     vs->min = 0;
     vs->max = POST_LOAD_PAGE_COUNT - 1;
 
+    cb = new CheckBox;
+    UI->add_element(cb, 7);
+    cb->x = 17;
+    cb->y = 25;
+    cb->xsize = 3;
+    cb->value = &zt_config_globals.playback_highlight_notes;
+    cb->frame = 0;
+
     b = new Button;
     // Tab order: Page-switch button is the LAST tab-stop element so
     // DOWN-arrow from the bottom of the config list wraps cleanly back
     // to Autoload .ZT (tabindex 0).
-    UI->add_element(b,7);
+    UI->add_element(b,8);
     b->caption = "   Go to page 1   ";   // symmetric with Sysconfig's "Go to page 2" button (same x, y, xsize)
     b->xsize = 18;
     b->x = 1;   // one-column left margin, like the labels
@@ -191,12 +199,12 @@ CUI_Config::CUI_Config(void) {
 */
 
     tb = new TextBox;
-    UI->add_element(tb, 8);
+    UI->add_element(tb, 9);
     tb->no_tab_stop = 1;  // read-only help; swallows UP/DOWN, exclude from focus cycle
     // Frame on col 1, under the 'Go to page 1' button. Width is set
     // in draw(): right frame at col 76, or the screen edge minus one.
     tb->x = 2;
-    tb->y = 26;
+    tb->y = 28;
     tb->xsize = 74;
     {
         const int max_rows = (INTERNAL_RESOLUTION_Y / 8);
@@ -215,7 +223,7 @@ void CUI_Config::enter(void) {
     Keys.flush();
     // Start with focus on "Go to page 1" so the user can bounce straight
     // back to System Config without tabbing past every field first.
-    UI->set_focus(7);   // 'Go to page 1' button (was 10 before renumbering)
+    UI->set_focus(8);   // 'Go to page 1' button
 }
 
 void CUI_Config::leave(void) {
@@ -378,6 +386,7 @@ void CUI_Config::draw(Drawable *S) {
             default:                     post_load_name = "Pattern Editor (F2)";    break;
         }
         config_buf_append(buf, sizeof(buf), "\n|U| Post-Load Page  |L|[|H|%s|L|]", post_load_name);
+        config_buf_append(buf, sizeof(buf), "\n|U| Play Highlight  |L|[|H|%s|L|]", zt_config_globals.playback_highlight_notes ? "On" : "Off");
         config_buf_append(buf, sizeof(buf), "\n|U| Step Editing    |L|[|H|%s|L|]", zt_config_globals.step_editing ? "On" : "Off");
         config_buf_append(buf, sizeof(buf), "\n|U| Centered Edit   |L|[|H|%s|L|]", zt_config_globals.centered_editing ? "On" : "Off");
         config_buf_append(buf, sizeof(buf), "\n|U| Screen Size     |L|[|H|%dx%d|L|]", zt_config_globals.screen_width, zt_config_globals.screen_height);
@@ -464,6 +473,7 @@ void CUI_Config::draw(Drawable *S) {
         // Row Highlight / Row Lowlight live in F11 (Songconfig) only.
         print(row(1),col(21),"Default Pat Len",COLORS.Text,S);
         print(row(2),col(23),"Post-Load Page",COLORS.Text,S);
+        print(row(2),col(25),"Play Highlight",COLORS.Text,S);
 //        print(row(2),col(25)," .ZT directory",COLORS.Text,S);
 
         //printtitle(32,"Current Global Settings",COLORS.Text,COLORS.Background,S);

@@ -103,6 +103,7 @@ class ZTConf {
         int instrument_global_volume;
         int cur_edit_mode;
         int playback_view; // E_playback_view, remembered across restarts
+        int playback_highlight_notes; // brighten the current line's notes in Play Song
         int default_tpb;
         int default_bpm;
         int prebuffer_rows;

@@ -27,6 +27,7 @@ class PatternDisplay : public UserInterfaceElement
         ~PatternDisplay();
 
         int update();
+        int mouseupdate(int cur_element);
         void draw(Drawable *S, int active);
 
         void disp_playing_row(int x,int y, int pattern, int row, Drawable *S, TColor bg);

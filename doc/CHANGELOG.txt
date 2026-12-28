@@ -4,14 +4,21 @@ Legend
    +  - Feature add
    *  - Fix/change
 
-zt 2026_12_28 (Play view: brighter current notes)
--------------------------------------------------
+zt 2026_12_28 (Play view: brighter current notes, mouse)
+--------------------------------------------------------
 
         + Play Song (F5): the notes on the current line are now drawn in
           a brighter color, so they are easier to read while playing.
           Empty fields on that line keep the normal color. Skins with
           a light pattern background already use black text there, so
           they look the same as before.
+
+        + The new "Play Highlight" option in Global Configuration
+          (Ctrl+F12) turns the brighter notes on or off. It is on by
+          default and saved in zt.conf as playback_highlight_notes.
+
+        + Play Song (F5): click a track to make it the current track,
+          and click its name to mute or unmute it.
 
 zt 2026_11_26 (Block popups after a window resize)
 --------------------------------------------------

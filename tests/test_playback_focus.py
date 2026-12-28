@@ -266,4 +266,41 @@ with tempfile.TemporaryDirectory(prefix='zt-playback-focus-') as tmp:
                              config.read_text(), flags=re.M))
     run_session([f'shot {app}/invalid-view.png'])
     assert grid_pixels(app / 'invalid-view.png') == grid_pixels(app / 'restored-1.png')
+    # Clicking a column selects its track; clicking its name mutes it.
+    width = struct.unpack_from('>I', (app / 'restored-1.png').read_bytes(), 16)[0]
+
+    def track_x(track):
+        return (centered_origin(width, 8) + 4 + track * 8 + 3) * 8 + 4
+
+    def write_mutes(name):
+        return (f'lua local f=assert(io.open("{app}/{name}.txt","w")); for t=0,7 do '
+                'f:write(zt.track(t).muted and "1" or "0") end; f:close()')
+
+    header_y, body_y = 11 * 8 + 4, 20 * 8 + 4
+    run_session([f'click {track_x(3)} {body_y}', 'wait 70', write_mutes('body'),
+                 'key m', 'wait 70', write_mutes('selected'),
+                 f'click {track_x(5)} {header_y}', 'wait 70', write_mutes('muted'),
+                 f'click {track_x(5)} {header_y}', 'wait 70', write_mutes('unmuted'),
+                 'key m', 'wait 70', write_mutes('header-selected')])
+    for name, expected in [('body', '00000000'), ('selected', '00010000'),
+                           ('muted', '00010100'), ('unmuted', '00010000'),
+                           ('header-selected', '00010100')]:
+        actual = (app / f'{name}.txt').read_text()
+        assert actual == expected, f'{name}: {actual} != {expected}'
+
+    # Only the current line's highlight is pure white in the default skin.
+    def highlighted(name):
+        run_session(['lua for r=0,63 do zt.pattern(0):set_note(0,r,60,0,100) end; '
+                     'zt.orders[0]=0', 'key f5', 'wait 200', 'key f8', 'wait 70',
+                     f'shot {app}/{name}.png'])
+        path = app / f'{name}.png'
+        bpp = 4 if path.read_bytes()[25] == 6 else 3
+        pixels = grid_pixels(path)
+        return any(pixels[i:i + 3] == b'\xff\xff\xff' for i in range(0, len(pixels), bpp))
+
+    for state in ('no', 'yes'):
+        run_session(['key ctrl+f12', 'wait 70', f'click {18 * 8} {25 * 8 + 4}', 'wait 70',
+                     f'shot {app}/config-{state}.png'])
+        assert re.search(rf'^playback_highlight_notes: {state}$', config.read_text(), re.M)
+        assert highlighted(f'highlight-{state}') == (state == 'yes')
 print(f'Playback views: {len(comparisons)} repaint comparisons and {len(cells)} rendered field checks passed.')
