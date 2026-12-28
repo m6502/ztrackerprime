@@ -4,6 +4,7 @@
 #include "pattern_display_layout.h"
 #include "track_color.h"
 #include <algorithm>
+#include <string>
 
 
 
@@ -242,6 +243,9 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
   printBG(col(x),row(y),str,COLORS.Text,COLORS.Background,S);
 
   this->printNote(blank, nullptr);
+  const int blank_length = (int)strlen(blank);
+  memset(blank + blank_length, ' ', tracksize - 1 - blank_length);
+  blank[tracksize - 1] = '\0';
 
   for (ctrack = 0; ctrack<tracks; ctrack++) {
 
@@ -250,15 +254,13 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
 ////    if (e) ctrack = ctrack;
 
     this->printNote(str,e);
-    // Songs can hold events that show nothing in this view, so compare the text.
-    const bool played = bg == COLORS.EditBGhigh && strcmp(str, blank) != 0;
     // Paint the content separately from the editor-style track separator.
     // This also clears the last digit when a NUL effect shortens the text.
     const int length = (int)strlen(str);
     memset(str + length, ' ', tracksize - 1 - length);
     str[tracksize - 1] = '\0';
 
-    color = played ? zt_track_text_for_bg(bg) : COLORS.EditText;
+    color = COLORS.EditText;
     TColor cellbg = bg;
     TColor tc = song->track_color[ctrack+starttrack];
     if (tc) {
@@ -268,6 +270,23 @@ void PatternDisplay::disp_playing_row(int x, int y, int pattern, int row, Drawab
       color  = zt_track_text_for_bg(cellbg);
     }
     printBG(col(x + 4 + (ctrack*tracksize)),row(y),str,color,cellbg,S);
+    if (bg == COLORS.EditBGhigh && !tc) {
+      // Brighten only the fields that differ from an empty cell.
+      static constexpr int field_starts[] = {0, 4, 7, 10, 14};
+      static constexpr int compact_starts[] = {0, 4, 6};
+      const bool compact = cur_pat_view == 1;
+      const int *starts = compact ? compact_starts : field_starts;
+      const int count = compact ? 3 : 5;
+      for (int f = 0; f < count && starts[f] < tracksize - 1; f++) {
+        const int start = starts[f];
+        const int end = f + 1 < count ? (std::min)(starts[f + 1], tracksize - 1)
+                                      : tracksize - 1;
+        const std::string field(str + start, end - start);
+        if (field.compare(0, field.size(), blank + start, field.size()) != 0)
+          printBG(col(x + 4 + ctrack * tracksize + start),row(y),field.c_str(),
+                  zt_track_text_for_bg(bg),bg,S);
+      }
+    }
     const int separator_x = col(x + 4 + (ctrack + 1) * tracksize - 1);
     printBG(separator_x,row(y)," ",COLORS.Text,COLORS.Background,S);
     if (ctrack < tracks - 1)

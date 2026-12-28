@@ -9,7 +9,7 @@ zt 2026_12_28 (Play view: brighter current notes)
 
         + Play Song (F5): the notes on the current line are now drawn in
           a brighter color, so they are easier to read while playing.
-          Empty cells on that line keep the normal color. Skins with
+          Empty fields on that line keep the normal color. Skins with
           a light pattern background already use black text there, so
           they look the same as before.
 
